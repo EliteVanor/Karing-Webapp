@@ -46,8 +46,6 @@ We worked with 5 healthcare institutions, including the stroke departments of Ba
 
 I founded Karing as a grade-11 computer science student at Hanoi-Amsterdam High School and led it as CTO of a 7-member team. I ran the field research, turned it into requirements and design decisions, and wrote most of the front-end code (HTML, CSS and JavaScript on Firebase).
 
-The code was first built in a separate team repository and later moved into this one from a teammate's account, so the commit history here does not show who wrote what.
-
 In 2026 I came back to the code on my own and revised it. That work is described [below](#2026-revision-what-i-changed-and-why).
 
 ## How it works

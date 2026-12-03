@@ -30,7 +30,8 @@ function navTemplate(active) {
 
   return `
     <a href="index.html"><div class="logo">Karing</div></a>
-    <ul>
+    <button type="button" class="nav-toggle" aria-controls="nav-menu" aria-expanded="false" aria-label="Mở menu">&#9776;</button>
+    <ul id="nav-menu">
       ${links}
       <li>
         <button type="button" class="btn none" data-open="contact-modal">Liên Hệ</button>
@@ -175,6 +176,29 @@ function wireLoginForm(form) {
   });
 }
 
+// --- Menu button on small screens ---------------------------------------------
+
+function wireMenu(nav) {
+  const toggle = nav.querySelector(".nav-toggle");
+  const setOpen = (open) => {
+    nav.classList.toggle("open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Đóng menu" : "Mở menu");
+  };
+  toggle.addEventListener("click", () => setOpen(!nav.classList.contains("open")));
+  // Following a link closes the menu. Opening a modal does not: the contact
+  // and login modals live inside the menu, so hiding it would hide them too.
+  nav.querySelector("#nav-menu").addEventListener("click", (event) => {
+    if (event.target.closest("a")) setOpen(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && nav.classList.contains("open")) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+}
+
 // --- Sticky nav background on scroll -------------------------------------------
 
 function wireScroll(nav) {
@@ -188,6 +212,7 @@ if (nav) {
   nav.innerHTML = navTemplate(nav.dataset.active);
   wireModals(nav);
   wireLoginForm(nav.querySelector("#login-form"));
+  wireMenu(nav);
   wireScroll(nav);
 }
 

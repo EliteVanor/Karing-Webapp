@@ -12,7 +12,8 @@ header {
 }
 
 .filter {
-    width: 600px;
+    width: clamp(300px, 22vw, 380px);
+    flex-shrink: 0;
     height: 700px;
     background: #F3F3FD;
     box-shadow: 5px 5px 5px rgba(0.2, 0.2, 0.2, 0.2);
@@ -62,7 +63,7 @@ header {
 
 .profile-card {
     display: flex;
-    width: 1250px;
+    max-width: 1250px;
     background: #F3F3FD;
     box-shadow: 5px 5px 5px rgba(0.2, 0.2, 0.2, 0.2);
     border-radius: 20px;
@@ -165,4 +166,110 @@ header {
 .profile-card .info > a {
     position: relative;
     z-index: 1;
+}
+
+.profile-list {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Let the rows inside a card wrap instead of pushing past its edge. */
+.profile-card .info {
+    flex: 1;
+    min-width: 0;
+}
+
+.profile-card .ttll,
+.profile-card .line3,
+.profile-card .exp,
+.profile-card .feedback,
+.profile-card .require,
+.profile-card .benh {
+    flex-wrap: wrap;
+}
+
+.profile-card .ttll {
+    column-gap: clamp(16px, 5.2vw, 90px);
+}
+
+.profile-card h5 {
+    overflow-wrap: break-word;
+}
+
+/* Below 1500px the filter moves above the cards, with its fields in a grid. */
+@media (max-width: 1500px) {
+    .search-panel {
+        flex-direction: column;
+        gap: 0;
+        padding: 0 var(--page-gutter);
+    }
+
+    .filter {
+        width: 100%;
+        height: auto;
+        margin-left: 0;
+        padding: 1px 16px 16px;
+    }
+
+    .filter ul {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+        gap: 0 24px;
+        padding: 0;
+    }
+
+    .filter li {
+        align-items: center;
+    }
+
+    .filter li form {
+        flex: 1;
+        margin-top: 0;
+    }
+
+    .profile-card {
+        margin-right: 0;
+    }
+}
+
+@media (max-width: 900px) {
+    .profile-card {
+        flex-direction: column;
+        padding-bottom: 16px;
+    }
+
+    .profile-card > img {
+        width: 100%;
+        height: auto;
+        border-radius: 20px 20px 0 0;
+    }
+
+    .profile-card img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    .profile-card .p-img {
+        padding-right: 10px;
+    }
+
+    .profile-card .info {
+        margin: 0 16px;
+    }
+
+    .profile-card .ttll,
+    .profile-card .line3 {
+        flex-wrap: wrap;
+        gap: 0 24px;
+    }
+
+    .profile-card h3 {
+        font-size: 24px;
+    }
+
+    .profile-card h5,
+    .profile-card h5.dark {
+        font-size: 18px;
+        overflow-wrap: anywhere;
+    }
 }

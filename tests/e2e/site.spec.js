@@ -228,3 +228,54 @@ test.describe("unreliable network", () => {
     await expect(page.locator("#news-list .reload-btn")).toBeVisible();
   });
 });
+
+test.describe("layout fits the screen", () => {
+  for (const path of PAGES) {
+    test(`${path} never scrolls sideways`, async ({ page }) => {
+      await open(page, path, { data: sampleData, user: SIGNED_IN });
+      await expect(page.locator("#site-nav .logo")).toBeVisible();
+      await page.waitForLoadState("networkidle");
+      const { pageWidth, screenWidth, navRight } = await page.evaluate(() => ({
+        pageWidth: document.documentElement.scrollWidth,
+        screenWidth: window.innerWidth,
+        navRight: document.getElementById("site-nav").getBoundingClientRect().right,
+      }));
+      expect(pageWidth).toBeLessThanOrEqual(screenWidth);
+      expect(navRight).toBeLessThanOrEqual(screenWidth);
+    });
+  }
+
+  test("small screens fold the nav links behind a menu button", async ({ page, isMobile }) => {
+    await open(page, "index.html");
+    const toggle = page.locator(".nav-toggle");
+    const link = page.locator("#nav-menu a", { hasText: "Tin Tức" });
+    if (!isMobile) {
+      await expect(toggle).toBeHidden();
+      await expect(link).toBeVisible();
+      return;
+    }
+    await expect(link).toBeHidden();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(link).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(link).toBeHidden();
+    await expect(toggle).toBeFocused();
+    await toggle.click();
+    await page.locator("#nav-menu [data-open=login-modal]").click();
+    await expect(page.locator("#login-modal")).toBeVisible();
+    await page.locator("#login-modal .cancelbtn").click();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await toggle.click();
+    await link.click();
+    await expect(page).toHaveURL(/news\.html$/);
+  });
+});
+
+test("old people.html links go to the matching list", async ({ page }) => {
+  await open(page, "people.html?type=pt");
+  await expect(page).toHaveURL(/\/patient\.html$/);
+  await page.goto(`${ORIGIN}/people.html?type=cg`);
+  await expect(page).toHaveURL(/\/care\.html$/);
+});

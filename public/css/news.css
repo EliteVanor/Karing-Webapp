@@ -9,12 +9,18 @@ header {
 .ups {
     margin-top: 40px;
     margin-left: 70px;
+    margin-right: 70px;
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     gap: 30px;
 }
 
 .ups form {
     position: relative;
+    flex: 1;
+    min-width: min(280px, 100%);
+    max-width: 1200px;
 }
 
 .ups form input {
@@ -23,15 +29,15 @@ header {
     font-size: 16px;
     line-height: 200%;
     border-radius: 8px;
-    padding: 8px 32px;
-    width: 430%;
+    padding: 8px 180px 8px 32px;
+    width: 100%;
     color: var(--dark-color);
 }
 
 .ups form .submit-btn {
     position: absolute;
     width: 140px;
-    margin-left: 1080px;
+    right: 5px;
     top: 50%;
     transform: translateY(-50%);
     background: var(--dark-blue-color);
@@ -71,7 +77,8 @@ header {
 
 .news .article {
     display: flex;
-    width: 1600px;
+    width: 100%;
+    max-width: 1600px;
     background: #F3F3FD;
     box-shadow: 5px 5px 5px rgba(0.2, 0.2, 0.2, 0.2);
     border-radius: 20px;
@@ -80,7 +87,8 @@ header {
 
 .news .article .inf {
     margin-left: 20px;
-    width: 1200px;
+    flex: 1;
+    min-width: 0;
 }
 
 .news .article .inf a {
@@ -104,6 +112,8 @@ header {
 .news .article img {
     height: 250px;
     width: 400px;
+    object-fit: cover;
+    flex-shrink: 0;
 }
 
 /* Article and patient detail pages (filled by js/pages/article.js and patient-detail.js). */
@@ -131,4 +141,47 @@ header {
 
 .detail .detail-photo {
     max-width: 300px;
+}
+
+.news .articles {
+    margin-right: 30px;
+}
+
+@media (max-width: 900px) {
+    .ups,
+    .news .articles {
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    .ups form input {
+        padding: 8px 12px;
+    }
+
+    .ups form .submit-btn {
+        position: static;
+        transform: none;
+        width: 100%;
+        margin-top: 8px;
+    }
+
+    .news .article {
+        flex-direction: column-reverse;
+    }
+
+    .news .article .inf {
+        margin: 0 16px 16px;
+    }
+
+    .news .article .inf p {
+        font-size: 18px;
+        margin-left: 0;
+    }
+
+    .news .article img {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 8 / 5;
+        border-radius: 20px 20px 0 0;
+    }
 }

@@ -207,11 +207,13 @@ test.describe("unreliable network", () => {
   });
 
   // Many browsers remember a failed module download for the life of the page,
-  // so every in-page retry fails too. Failing each file as often as the page
-  // retries emulates them: the page must reload once by itself.
+  // so every in-page retry fails too. Failing every SDK download until the page
+  // navigates again emulates that on any browser: the page must reload once by itself.
   test("pages reload once by themselves when in-page retries cannot help", async ({ page }) => {
     await installRoutes(page, { data: sampleData, user: SIGNED_IN });
-    await failGstatic(page, 2);
+    let navigations = 0;
+    page.on("framenavigated", (frame) => { if (frame === page.mainFrame()) navigations++; });
+    await page.route("https://www.gstatic.com/**", (route) => (navigations < 2 ? route.abort() : route.fallback()));
     await page.goto(`${ORIGIN}/news.html`);
     await expect(page.locator("#news-list .article")).toHaveCount(3, { timeout: 10000 });
   });

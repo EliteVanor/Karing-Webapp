@@ -19,15 +19,6 @@ const app = initializeApp(firebaseConfig);
 export const db = getDatabase(app);
 export const auth = getAuth(app);
 
-// Database paths. "aricles" (sic) is the key used in the live database,
-// so the spelling stays until the data is migrated.
-export const PATHS = {
-  articles: "aricles",
-  article: (id) => `aricles/${id}`,
-  patients: "db/pt",
-  patient: (id) => `db/pt/${id}`,
-};
-
 /** Subscribe to a database path. Returns the unsubscribe function. */
 export function watch(path, onData, onError) {
   return onValue(ref(db, path), (snapshot) => onData(snapshot.val()), onError);

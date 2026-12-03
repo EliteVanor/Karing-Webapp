@@ -183,3 +183,48 @@ test.describe("accounts", () => {
     await expect(page.locator("#signup-done")).toContainText("Bạn đã đăng ký thành công.");
   });
 });
+
+// The Firebase SDK is downloaded from www.gstatic.com and the database is a
+// live connection; either can fail or hang on a real network.
+test.describe("unreliable network", () => {
+  const failGstatic = (page, times) => {
+    const failures = new Map();
+    return page.route("https://www.gstatic.com/**", (route) => {
+      const url = route.request().url();
+      const n = failures.get(url) ?? 0;
+      failures.set(url, n + 1);
+      return n < times ? route.abort() : route.fallback();
+    });
+  };
+
+  test("pages recover by themselves when an SDK download fails once", async ({ page }) => {
+    await installRoutes(page, { data: sampleData, user: SIGNED_IN });
+    await failGstatic(page, 1);
+    await page.goto(`${ORIGIN}/news.html`);
+    await expect(page.locator("#news-list .article")).toHaveCount(3);
+    await page.goto(`${ORIGIN}/patient.html`);
+    await expect(page.locator("#patient-list .profile-card")).toHaveCount(2);
+  });
+
+  test("when the SDK cannot be downloaded, pages say so and offer a reload", async ({ page }) => {
+    await installRoutes(page, { data: sampleData, user: SIGNED_IN });
+    await failGstatic(page, Infinity);
+    for (const [path, list] of [["news.html", "#news-list"], ["patient.html", "#patient-list"]]) {
+      await page.goto(`${ORIGIN}/${path}`);
+      await expect(page.locator(list)).toContainText("kiểm tra kết nối mạng");
+      await expect(page.locator("#loading")).toBeHidden();
+      await expect(page.locator(`${list} .reload-btn`)).toBeVisible();
+    }
+    await page.goto(`${ORIGIN}/signin.html`);
+    await expect(page.locator("#form-message")).toContainText("kiểm tra kết nối mạng");
+  });
+
+  test("a database that does not answer gets a slow-connection message", async ({ page }) => {
+    await page.clock.install();
+    await open(page, "news.html", { data: sampleData, stall: true });
+    await expect(page.locator("#news-list")).not.toContainText("Kết nối đang chậm");
+    await page.clock.fastForward(16000);
+    await expect(page.locator("#news-list")).toContainText("Kết nối đang chậm");
+    await expect(page.locator("#news-list .reload-btn")).toBeVisible();
+  });
+});

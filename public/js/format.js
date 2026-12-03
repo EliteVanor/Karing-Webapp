@@ -50,6 +50,8 @@ export function authErrorMessage(error) {
 }
 
 export const LOAD_ERROR_MESSAGE = "Không tải được dữ liệu. Vui lòng thử lại sau.";
+export const SLOW_CONNECTION_MESSAGE = "Kết nối đang chậm, vẫn đang tải dữ liệu...";
+export const OFFLINE_MESSAGE = "Không tải được trang. Vui lòng kiểm tra kết nối mạng rồi tải lại trang.";
 export const SIGN_IN_REQUIRED_MESSAGE = "Vui lòng đăng nhập để xem hồ sơ bệnh nhân.";
 
 /**

@@ -427,3 +427,16 @@ button {
         font-size: 15px;
     }
 }
+
+.reload-btn {
+    display: block;
+    margin: 16px auto 0;
+    padding: 10px 24px;
+    border: none;
+    border-radius: 8px;
+    background: var(--dark-color);
+    color: #FFFFFF;
+    font-family: "Poppins", sans-serif;
+    font-weight: 600;
+    cursor: pointer;
+}

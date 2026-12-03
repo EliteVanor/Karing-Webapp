@@ -1,6 +1,7 @@
 // Shared page chrome: navigation bar, contact and login modals, footer.
 // Every page has <nav id="site-nav" data-active="..."> and <footer id="site-footer">,
 // and this module fills them, so the markup lives in one place.
+import { loadAuth } from "./load.js";
 
 const NAV_LINKS = [
   { id: "home", href: "index.html", label: "Trang Chủ" },
@@ -158,7 +159,7 @@ function wireLoginForm(form) {
     message.textContent = "Đang đăng nhập...";
     let auth;
     try {
-      auth = await import("./auth.js");
+      auth = await loadAuth();
     } catch {
       message.textContent = "Lỗi kết nối mạng. Vui lòng thử lại.";
       return;

@@ -48,6 +48,8 @@ We worked with 5 healthcare institutions, including the stroke departments of Ba
 
 I founded Karing as a grade-11 computer science student at Hanoi-Amsterdam High School and led it as CTO of a 7-member team. I ran the field research, turned it into requirements and design decisions, and wrote most of the front-end code (HTML, CSS and JavaScript on Firebase).
 
+The front end started in my own repository, [Karing-FrontEnd](https://github.com/EliteVanor/Karing-FrontEnd) (8 commits, 7–15 March 2023), before the team moved it into this repository with Firebase.
+
 In 2026 I came back to the code and revised it with AI coding assistance (Claude Code). I set the goals, made the decisions and reviewed every change. That work is described [below](#2026-revision-what-i-changed-and-why).
 
 ## How it works
@@ -178,4 +180,4 @@ Founded by Bui Duc Khoi and built in 2023 by a 7-member team in Hanoi. In 2023, 
 
 **Karing** là nền tảng web kết nối gia đình có người bệnh đột quỵ với người chăm sóc tại nhà có chuyên môn. Dự án do Bùi Đức Khôi sáng lập và dẫn dắt khi đang học lớp 11 chuyên Tin, Trường THPT Chuyên Hà Nội - Amsterdam, cùng nhóm 7 thành viên, dựa trên nghiên cứu cùng 5 cơ sở y tế, phỏng vấn 36 người nhà bệnh nhân và 24 người có chuyên môn chăm sóc. Karing ra mắt với cơ sở dữ liệu ban đầu gồm 28 người chăm sóc đã được xác minh, đã kết nối hơn 60 gia đình, đạt giải Ba cuộc thi SV.Startup V toàn quốc và được Công ty Cổ phần Công nghệ Internet Ô Xanh cam kết đầu tư, tiếp nhận phát triển.
 
-Năm 2026, mã nguồn được viết lại phần kỹ thuật với sự hỗ trợ của AI (Claude Code), do Khôi định hướng và kiểm duyệt, nhưng giữ nguyên giao diện: tách mã theo từng trang, chống chèn mã độc (XSS) từ cơ sở dữ liệu, thêm quy tắc bảo mật cho dữ liệu bệnh nhân, sửa lỗi điều hướng và đăng nhập, giảm dung lượng ảnh từ 2,7 MB xuống khoảng 360 KB, và thêm kiểm thử tự động chạy trên GitHub Actions. Mã gốc năm 2023 được giữ tại tag `v1-2023`.
+Năm 2026, mã nguồn được viết lại phần kỹ thuật với sự hỗ trợ của AI (Claude Code), do Khôi định hướng và kiểm duyệt, nhưng giữ nguyên giao diện: tách mã theo từng trang, chống chèn mã độc (XSS) từ cơ sở dữ liệu, thêm quy tắc bảo mật cho dữ liệu bệnh nhân, sửa lỗi điều hướng và đăng nhập, giảm dung lượng ảnh từ 2,7 MB xuống khoảng 360 KB, và thêm kiểm thử tự động chạy trên GitHub Actions. Mã gốc năm 2023 được giữ tại tag `v1-2023`. Phần giao diện ban đầu do Khôi viết trong kho mã riêng [Karing-FrontEnd](https://github.com/EliteVanor/Karing-FrontEnd) (8 commit, 7–15/3/2023), trước khi nhóm chuyển vào kho mã này cùng Firebase.

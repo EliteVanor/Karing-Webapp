@@ -20,6 +20,12 @@ jobs:
     # Forks do not get the deploy secret.
     if: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: ubuntu-latest
+    # The deploy action reports the preview URL as a check run and a PR comment.
+    # The repository's default token is read-only, so grant just these.
+    permissions:
+      checks: write
+      contents: read
+      pull-requests: write
     steps:
       - uses: actions/checkout@v4
       - uses: FirebaseExtended/action-hosting-deploy@v0

@@ -183,3 +183,111 @@ test.describe("accounts", () => {
     await expect(page.locator("#signup-done")).toContainText("Bạn đã đăng ký thành công.");
   });
 });
+
+// The Firebase SDK is downloaded from www.gstatic.com and the database is a
+// live connection; either can fail or hang on a real network.
+test.describe("unreliable network", () => {
+  const failGstatic = (page, times) => {
+    const failures = new Map();
+    return page.route("https://www.gstatic.com/**", (route) => {
+      const url = route.request().url();
+      const n = failures.get(url) ?? 0;
+      failures.set(url, n + 1);
+      return n < times ? route.abort() : route.fallback();
+    });
+  };
+
+  test("pages recover by themselves when an SDK download fails once", async ({ page }) => {
+    await installRoutes(page, { data: sampleData, user: SIGNED_IN });
+    await failGstatic(page, 1);
+    await page.goto(`${ORIGIN}/news.html`);
+    await expect(page.locator("#news-list .article")).toHaveCount(3);
+    await page.goto(`${ORIGIN}/patient.html`);
+    await expect(page.locator("#patient-list .profile-card")).toHaveCount(2);
+  });
+
+  // Many browsers remember a failed module download for the life of the page,
+  // so every in-page retry fails too. Failing every SDK download until the page
+  // navigates again emulates that on any browser: the page must reload once by itself.
+  test("pages reload once by themselves when in-page retries cannot help", async ({ page }) => {
+    await installRoutes(page, { data: sampleData, user: SIGNED_IN });
+    let navigations = 0;
+    page.on("framenavigated", (frame) => { if (frame === page.mainFrame()) navigations++; });
+    await page.route("https://www.gstatic.com/**", (route) => (navigations < 2 ? route.abort() : route.fallback()));
+    await page.goto(`${ORIGIN}/news.html`);
+    await expect(page.locator("#news-list .article")).toHaveCount(3, { timeout: 10000 });
+  });
+
+  test("when the SDK cannot be downloaded, pages say so and offer a reload", async ({ page }) => {
+    await installRoutes(page, { data: sampleData, user: SIGNED_IN });
+    await failGstatic(page, Infinity);
+    for (const [path, list] of [["news.html", "#news-list"], ["patient.html", "#patient-list"]]) {
+      await page.goto(`${ORIGIN}/${path}`);
+      await expect(page.locator(list)).toContainText("kiểm tra kết nối mạng", { timeout: 10000 });
+      await expect(page.locator("#loading")).toBeHidden();
+      await expect(page.locator(`${list} .reload-btn`)).toBeVisible();
+    }
+    await page.goto(`${ORIGIN}/signin.html`);
+    await expect(page.locator("#form-message")).toContainText("kiểm tra kết nối mạng", { timeout: 10000 });
+  });
+
+  test("a database that does not answer gets a slow-connection message", async ({ page }) => {
+    await page.clock.install();
+    await open(page, "news.html", { data: sampleData, stall: true });
+    await expect(page.locator("#news-list")).not.toContainText("Kết nối đang chậm");
+    await page.clock.fastForward(16000);
+    await expect(page.locator("#news-list")).toContainText("Kết nối đang chậm");
+    await expect(page.locator("#news-list .reload-btn")).toBeVisible();
+  });
+});
+
+test.describe("layout fits the screen", () => {
+  for (const path of PAGES) {
+    test(`${path} never scrolls sideways`, async ({ page }) => {
+      await open(page, path, { data: sampleData, user: SIGNED_IN });
+      await expect(page.locator("#site-nav .logo")).toBeVisible();
+      await page.waitForLoadState("networkidle");
+      const { pageWidth, screenWidth, navRight } = await page.evaluate(() => ({
+        pageWidth: document.documentElement.scrollWidth,
+        screenWidth: window.innerWidth,
+        navRight: document.getElementById("site-nav").getBoundingClientRect().right,
+      }));
+      expect(pageWidth).toBeLessThanOrEqual(screenWidth);
+      expect(navRight).toBeLessThanOrEqual(screenWidth);
+    });
+  }
+
+  test("small screens fold the nav links behind a menu button", async ({ page, isMobile }) => {
+    await open(page, "index.html");
+    const toggle = page.locator(".nav-toggle");
+    const link = page.locator("#nav-menu a", { hasText: "Tin Tức" });
+    if (!isMobile) {
+      await expect(toggle).toBeHidden();
+      await expect(link).toBeVisible();
+      return;
+    }
+    await expect(link).toBeHidden();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(link).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(link).toBeHidden();
+    await expect(toggle).toBeFocused();
+    await toggle.click();
+    await page.locator("#nav-menu [data-open=login-modal]").click();
+    await expect(page.locator("#login-modal")).toBeVisible();
+    await page.locator("#login-modal .cancelbtn").click();
+    await toggle.click();
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await toggle.click();
+    await link.click();
+    await expect(page).toHaveURL(/news\.html$/);
+  });
+});
+
+test("old people.html links go to the matching list", async ({ page }) => {
+  await open(page, "people.html?type=pt");
+  await expect(page).toHaveURL(/\/patient\.html$/);
+  await page.goto(`${ORIGIN}/people.html?type=cg`);
+  await expect(page).toHaveURL(/\/care\.html$/);
+});

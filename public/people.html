@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="robots" content="noindex">
+    <title>Karing</title>
+    <!-- people.html?type=pt was the patient list on the 2023 site. Old links and
+         bookmarks land here and are sent to the current page. A hosting redirect
+         cannot do this, because it cannot look at the query string. -->
+    <script>
+        location.replace(new URLSearchParams(location.search).get("type") === "pt" ? "patient.html" : "care.html");
+    </script>
+</head>
+
+<body>
+    <p><a href="patient.html">Tìm bệnh nhân</a> · <a href="care.html">Tìm người chăm sóc</a></p>
+</body>
+
+</html>

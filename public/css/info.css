@@ -28,7 +28,7 @@ header {
 }
 
 .in4 .article {
-    width: 1600px;
+    max-width: 1600px;
     background: #F3F3FD;
     box-shadow: 5px 5px 5px rgba(0.2, 0.2, 0.2, 0.2);
     border-radius: 20px;
@@ -40,7 +40,7 @@ header {
 
 .in4 .article .inf {
     margin-left: 20px;
-    width: 1570px;
+    margin-right: 20px;
 }
 
 .in4 h3 {
@@ -116,4 +116,24 @@ header {
     max-height: 0;
     overflow: hidden;
     transition: max-height 0.5s ease-out;
+}
+
+.in4 .articles {
+    margin-right: 30px;
+}
+
+@media (max-width: 900px) {
+    .ups,
+    .in4 .articles {
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    .in4 .article .inf {
+        margin: 0 12px;
+    }
+
+    .in4 h3 {
+        font-size: 22px;
+    }
 }

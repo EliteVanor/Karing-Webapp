@@ -40,3 +40,10 @@ export function fill(container, ...children) {
 export function showMessage(container, text) {
   container.replaceChildren(h("p", { class: "status-message", role: "status" }, text));
 }
+
+/** A status message plus a button that reloads the page. */
+export function showReloadMessage(container, text) {
+  const button = h("button", { type: "button", class: "reload-btn" }, "Tải lại trang");
+  button.addEventListener("click", () => window.location.reload());
+  container.replaceChildren(h("p", { class: "status-message", role: "status" }, text), button);
+}

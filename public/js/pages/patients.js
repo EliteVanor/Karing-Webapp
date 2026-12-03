@@ -1,7 +1,7 @@
 // patient.html: list every patient profile.
 // Patient records are personal data, so the database only serves them to
 // signed-in users (see database.rules.json).
-import { PATHS } from "../firebase.js";
+import { PATHS } from "../paths.js";
 import { h } from "../dom.js";
 import { toList, displayName, safeImageUrl } from "../format.js";
 import { bindView } from "../view.js";

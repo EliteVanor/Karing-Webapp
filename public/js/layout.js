@@ -1,6 +1,7 @@
 // Shared page chrome: navigation bar, contact and login modals, footer.
 // Every page has <nav id="site-nav" data-active="..."> and <footer id="site-footer">,
 // and this module fills them, so the markup lives in one place.
+import { loadAuth } from "./load.js";
 
 const NAV_LINKS = [
   { id: "home", href: "index.html", label: "Trang Chủ" },
@@ -29,7 +30,8 @@ function navTemplate(active) {
 
   return `
     <a href="index.html"><div class="logo">Karing</div></a>
-    <ul>
+    <button type="button" class="nav-toggle" aria-controls="nav-menu" aria-expanded="false" aria-label="Mở menu">&#9776;</button>
+    <ul id="nav-menu">
       ${links}
       <li>
         <button type="button" class="btn none" data-open="contact-modal">Liên Hệ</button>
@@ -158,7 +160,7 @@ function wireLoginForm(form) {
     message.textContent = "Đang đăng nhập...";
     let auth;
     try {
-      auth = await import("./auth.js");
+      auth = await loadAuth();
     } catch {
       message.textContent = "Lỗi kết nối mạng. Vui lòng thử lại.";
       return;
@@ -170,6 +172,29 @@ function wireLoginForm(form) {
       form.reset();
     } catch (err) {
       message.textContent = authErrorMessage(err);
+    }
+  });
+}
+
+// --- Menu button on small screens ---------------------------------------------
+
+function wireMenu(nav) {
+  const toggle = nav.querySelector(".nav-toggle");
+  const setOpen = (open) => {
+    nav.classList.toggle("open", open);
+    toggle.setAttribute("aria-expanded", String(open));
+    toggle.setAttribute("aria-label", open ? "Đóng menu" : "Mở menu");
+  };
+  toggle.addEventListener("click", () => setOpen(!nav.classList.contains("open")));
+  // Following a link closes the menu. Opening a modal does not: the contact
+  // and login modals live inside the menu, so hiding it would hide them too.
+  nav.querySelector("#nav-menu").addEventListener("click", (event) => {
+    if (event.target.closest("a")) setOpen(false);
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && nav.classList.contains("open")) {
+      setOpen(false);
+      toggle.focus();
     }
   });
 }
@@ -187,6 +212,7 @@ if (nav) {
   nav.innerHTML = navTemplate(nav.dataset.active);
   wireModals(nav);
   wireLoginForm(nav.querySelector("#login-form"));
+  wireMenu(nav);
   wireScroll(nav);
 }
 

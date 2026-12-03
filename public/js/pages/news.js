@@ -1,5 +1,5 @@
 // news.html: list every article.
-import { PATHS } from "../firebase.js";
+import { PATHS } from "../paths.js";
 import { h } from "../dom.js";
 import { toList, safeImageUrl } from "../format.js";
 import { bindView } from "../view.js";

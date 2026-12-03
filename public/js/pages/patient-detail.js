@@ -1,5 +1,5 @@
 // patient-detail.html?id=<patientId>: one patient profile (signed-in users only).
-import { PATHS } from "../firebase.js";
+import { PATHS } from "../paths.js";
 import { h, queryParam } from "../dom.js";
 import { displayName, isDatabaseKey, safeImageUrl } from "../format.js";
 import { bindView } from "../view.js";

@@ -1,5 +1,5 @@
 // article.html?id=<articleId>: one article in full.
-import { PATHS } from "../firebase.js";
+import { PATHS } from "../paths.js";
 import { h, queryParam } from "../dom.js";
 import { isDatabaseKey, safeImageUrl } from "../format.js";
 import { bindView } from "../view.js";

@@ -3,7 +3,8 @@
 // https://www.gstatic.com/firebasejs/<version>/firebase-*.js module, so pages
 // run offline against fixture data instead of the real project.
 // Configure it from the test with page.addInitScript:
-//   globalThis.__KARING_STUB__ = { data: {...}, deny: false, user: null }
+//   globalThis.__KARING_STUB__ = { data: {...}, deny: false, stall: false, user: null }
+// stall: true makes the database never answer, like a connection that hangs.
 
 const stub = () => globalThis.__KARING_STUB__ ?? { data: {} };
 
@@ -26,6 +27,7 @@ function readPath(path) {
 }
 
 export function onValue(dbRef, onData, onError) {
+  if (stub().stall) return () => {};
   setTimeout(() => {
     if (stub().deny) {
       const err = Object.assign(new Error("Permission denied"), { code: "PERMISSION_DENIED" });

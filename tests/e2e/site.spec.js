@@ -206,17 +206,27 @@ test.describe("unreliable network", () => {
     await expect(page.locator("#patient-list .profile-card")).toHaveCount(2);
   });
 
+  // Many browsers remember a failed module download for the life of the page,
+  // so every in-page retry fails too. Failing each file as often as the page
+  // retries emulates them: the page must reload once by itself.
+  test("pages reload once by themselves when in-page retries cannot help", async ({ page }) => {
+    await installRoutes(page, { data: sampleData, user: SIGNED_IN });
+    await failGstatic(page, 2);
+    await page.goto(`${ORIGIN}/news.html`);
+    await expect(page.locator("#news-list .article")).toHaveCount(3, { timeout: 10000 });
+  });
+
   test("when the SDK cannot be downloaded, pages say so and offer a reload", async ({ page }) => {
     await installRoutes(page, { data: sampleData, user: SIGNED_IN });
     await failGstatic(page, Infinity);
     for (const [path, list] of [["news.html", "#news-list"], ["patient.html", "#patient-list"]]) {
       await page.goto(`${ORIGIN}/${path}`);
-      await expect(page.locator(list)).toContainText("kiểm tra kết nối mạng");
+      await expect(page.locator(list)).toContainText("kiểm tra kết nối mạng", { timeout: 10000 });
       await expect(page.locator("#loading")).toBeHidden();
       await expect(page.locator(`${list} .reload-btn`)).toBeVisible();
     }
     await page.goto(`${ORIGIN}/signin.html`);
-    await expect(page.locator("#form-message")).toContainText("kiểm tra kết nối mạng");
+    await expect(page.locator("#form-message")).toContainText("kiểm tra kết nối mạng", { timeout: 10000 });
   });
 
   test("a database that does not answer gets a slow-connection message", async ({ page }) => {

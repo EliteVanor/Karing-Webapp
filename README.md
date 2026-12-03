@@ -80,7 +80,7 @@ The original 2023 code is kept under the tag [`v1-2023`](https://github.com/Elit
 | About 2,800 lines of CSS across 5 files, most of the rules copied between them | `base.css` for shared rules, one small file per page type | Pixel diff: identical apart from the intended fixes |
 | The fixed nav was wider than a 1280px laptop screen, so the Contact and Login buttons could not be reached | The nav shrinks to the screen width, and folds behind a menu button below 1100px | e2e test clicks both buttons at 1280px, and opens the menu on a phone |
 | Every page scrolled sideways: the CSS used fixed pixel widths for one 1728px screen, and a missing comma disabled the global `box-sizing` rule | Fixed widths capped instead (`max-width`), rows that wrap or stack on small screens, the selector fixed | e2e test: no page is wider than the screen, desktop and phone. Measured at 7 widths from 320 to 1728px |
-| One failed download of the Firebase SDK from gstatic left a page on "Loading..." until a manual reload | The SDK loads lazily with retries. A slow connection or a failed download shows a message and a reload button | e2e tests drop SDK downloads and stall the database, confirmed to fail on the old code |
+| One failed download of the Firebase SDK from gstatic left a page on "Loading..." until a manual reload | The SDK loads lazily with retries, then one automatic reload (many browsers cache a failed module download for the page's life). A slow connection or a failed download shows a message and a reload button | e2e tests drop SDK downloads and stall the database, confirmed to fail on the old code |
 | The age row overlapped the patient name and swallowed clicks on it | The link sits above the overlap | Regression test, confirmed to fail on the old CSS |
 | The login popup was a mock-up, sign-up and sign-in pages were unstyled, and links pointed to a missing `login.html` | Working login popup (loads Firebase only when used), styled pages, Vietnamese error messages, redirects for old URLs | e2e tests of sign-in, sign-out and sign-up |
 | `facebook.png` was linked with the wrong letter case, so it was missing on the live (case-sensitive) server | Lower-case kebab-case file names | No 404s on any page (e2e test) |
@@ -117,7 +117,7 @@ public/                 Everything Firebase Hosting serves
     layout.js           Shared nav, contact and login modals, footer
     firebase.js         Firebase setup (the only file that knows the project)
     paths.js            Database paths, importable without downloading the SDK
-    load.js             Loads firebase.js and auth.js on demand, with retries
+    load.js             Loads firebase.js and auth.js on demand: retries, then one automatic page reload
     auth.js             Sign in, sign up, sign out, auth state
     dom.js              Safe element builder and small DOM helpers
     format.js           Pure helpers (names, error messages, URL and key checks), unit tested

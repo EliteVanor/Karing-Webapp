@@ -1,7 +1,7 @@
 // Keep one container in sync with one database path.
 // Pages only describe what to show (a render function); this module owns the
 // loading indicator, error messages and, for personal data, waiting for sign-in.
-import { loadFirebase, loadAuth } from "./load.js";
+import { loadFirebase, loadAuth, loadForPage } from "./load.js";
 import { fill, hideLoading, showMessage, showReloadMessage } from "./dom.js";
 import { loadErrorMessage, SIGN_IN_REQUIRED_MESSAGE, SLOW_CONNECTION_MESSAGE, OFFLINE_MESSAGE } from "./format.js";
 
@@ -26,9 +26,9 @@ export async function bindView(container, { path, render, signInRequired = false
 
   let firebase, auth;
   try {
-    firebase = await loadFirebase();
+    firebase = await loadForPage(loadFirebase);
     // Only pages with personal data download the Auth SDK.
-    if (signInRequired) auth = await loadAuth();
+    if (signInRequired) auth = await loadForPage(loadAuth);
   } catch {
     hideLoading();
     return showReloadMessage(container, OFFLINE_MESSAGE);

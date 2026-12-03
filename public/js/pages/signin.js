@@ -1,5 +1,5 @@
 // signin.html: sign in, or show who is signed in with a sign-out button.
-import { loadAuth } from "../load.js";
+import { loadAuth, loadForPage } from "../load.js";
 import { authErrorMessage, OFFLINE_MESSAGE } from "../format.js";
 
 const form = document.getElementById("signin-form");
@@ -7,7 +7,7 @@ const message = document.getElementById("form-message");
 const signedIn = document.getElementById("signed-in");
 const greeting = document.getElementById("greeting");
 
-loadAuth().then(
+loadForPage(loadAuth).then(
   ({ onUserChange }) =>
     onUserChange((user) => {
       form.hidden = Boolean(user);
